@@ -1,16 +1,10 @@
+const input  = document.querySelector ("#main-input")
+const select = document.querySelector ("select")
+const button = document.querySelector (".main-button")
 
-const input = document.querySelector ("#main-input")
-
-
-function cliqueiNoBotao ()
-{
-const textoDigitado = document.querySelector ("#main-input").value;
-
-document.getElementById ("meu-paragrafo").innerHTML = textoDigitado;
-
+function troqueivalor (abacate){
+    console.log(abacate)
 }
-function digiteiNoInput () {
 
-    console.log(input.value)
 
-}
+select.addEventListener ("change", troqueivalor )

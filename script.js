@@ -1,78 +1,191 @@
+
 const convertButton = document.querySelector(".myButton")
+
 const currencySelect = document.querySelector(".currency-select")
 
-function convertValues() {
-    const inputCurrencyValue = document.querySelector(".input-currency").value
-    const currencyValueToConvert = document.querySelector(".currency-value-to-convert") // Valor em Real
-    const currencyValueConverted = document.querySelector(".currency-value") // Outras moedas
+const currencyInput = document.querySelector(".currency-input")
 
-    const dolarToday = 5.91
-    const euroToday = 6.47
-    const bitcoinToday = 350906.08
-    const libraToday = 7.74
 
-    if (currencySelect.value == "dolar") {
-        currencyValueConverted.innerHTML = new Intl.NumberFormat("en-US", {
-            style: "currency",
-            currency: "USD"
-        }).format(inputCurrencyValue / dolarToday)
+// COTAÇÕES ORIGINAIS - NÃO ALTERADAS
+
+const currencies = {
+
+    real: {
+        name: "Real Brasileiro",
+        code: "BRL",
+        locale: "pt-BR",
+        rate: 1,
+        image: "./img/brasil 2.png"
+    },
+
+    dolar: {
+        name: "Dólar Americano",
+        code: "USD",
+        locale: "en-US",
+        rate: 5.91,
+        image: "./img/estados-unidos (1) 1.png"
+    },
+
+    euro: {
+        name: "Euro",
+        code: "EUR",
+        locale: "de-DE",
+        rate: 6.47,
+        image: "./img/Design sem nome 3.png"
+    },
+
+    libra: {
+        name: "Libra",
+        code: "GBP",
+        locale: "en-GB",
+        rate: 7.74,
+        image: "./img/libra 1.png"
+    },
+
+    bitcoin: {
+        name: "BITCOIN",
+        code: "BTC",
+        locale: "en-US",
+        rate: 350906.08,
+        image: "./img/bitcoin 1.png"
     }
 
-    if (currencySelect.value == "euro") {
-        currencyValueConverted.innerHTML = new Intl.NumberFormat("de-DE", {
-            style: "currency",
-            currency: "EUR"
-        }).format(inputCurrencyValue / euroToday)
-    }
+}
 
-    if (currencySelect.value == "libra") {
-        currencyValueConverted.innerHTML = new Intl.NumberFormat("en-GB", {
-            style: "currency",
-            currency: "GBP"
-        }).format(inputCurrencyValue / libraToday)
-    }
 
-    if (currencySelect.value == "bitcoin") {
-        currencyValueConverted.innerHTML = "₿" + new Intl.NumberFormat("en-us", {
+// FORMATAÇÃO DAS MOEDAS
+
+function formatCurrency(value, currency) {
+
+    if (currency.code === "BTC") {
+
+        return "₿" + new Intl.NumberFormat("en-US", {
             maximumFractionDigits: 8,
             minimumFractionDigits: 2
-        }).format(inputCurrencyValue / bitcoinToday)
+        }).format(value)
+
     }
 
-    currencyValueToConvert.innerHTML = new Intl.NumberFormat("pt-BR", {
+    return new Intl.NumberFormat(currency.locale, {
         style: "currency",
-        currency: "BRL"
-    }).format(inputCurrencyValue)
-}
+        currency: currency.code
+    }).format(value)
 
-function changeCurrency (){
-
-    const currencyName = document.getElementById("currency-name")
-    const currencyImg = document.querySelector(".currency-img")
-
-
-    if(currencySelect.value == "dolar") {
-         currencyName.innerHTML = "Dólar Americano"
-           currencyImg.src = "./img/estados-unidos (1) 1.png"
-    }
-
-     if(currencySelect.value == "euro") {
-         currencyName.innerHTML = "Euro"
-         currencyImg.src = "./img/Design sem nome 3.png"
-    }
-
-    if(currencySelect.value == "libra") {
-         currencyName.innerHTML = "Libra"
-           currencyImg.src = "./img/libra 1.png"
-    }
-     if(currencySelect.value == "bitcoin") {
-         currencyName.innerHTML = "BITCOIN"
-           currencyImg.src = "./img/bitcoin 1.png"
-    }
-    convertValues ()
 }
 
 
+// ALTERAÇÃO DOS NOMES E IMAGENS
+
+function changeCurrency() {
+
+    const fromCurrency = currencies[currencyInput.value]
+
+    const toCurrency = currencies[currencySelect.value]
+
+
+    // PRIMEIRA MOEDA
+
+    const currencyNameFrom = document.querySelector(".currency-name-from")
+
+    const currencyImgFrom = document.querySelector(".currency-img-from")
+
+
+    // SEGUNDA MOEDA
+
+    const currencyNameTo = document.querySelector("#currency-name")
+
+    const currencyImgTo = document.querySelector(".currency-img")
+
+
+    // ALTERANDO PRIMEIRA MOEDA
+
+    currencyNameFrom.innerHTML = fromCurrency.name
+
+    currencyImgFrom.src = fromCurrency.image
+
+
+    // ALTERANDO SEGUNDA MOEDA
+
+    currencyNameTo.innerHTML = toCurrency.name
+
+    currencyImgTo.src = toCurrency.image
+
+
+    convertValues()
+
+}
+
+
+// CONVERSÃO DOS VALORES
+
+function convertValues() {
+
+    const inputValue = Number(
+        document.querySelector(".input-currency").value
+            .trim()
+            .replace(/\./g, "")
+            .replace(",", ".")
+    )
+
+
+    const currencyValueToConvert = document.querySelector(".currency-value-to-convert")
+
+    const currencyValueConverted = document.querySelector(".currency-value")
+
+
+    const fromCurrency = currencies[currencyInput.value]
+
+    const toCurrency = currencies[currencySelect.value]
+
+
+    // VERIFICANDO O VALOR DIGITADO
+
+    if (!Number.isFinite(inputValue) || inputValue < 0) {
+
+        alert("Digite um valor válido!")
+
+        return
+
+    }
+
+
+    // CONVERTENDO PRIMEIRO PARA REAL
+
+    const valueInReal = inputValue * fromCurrency.rate
+
+
+    // CONVERTENDO REAL PARA A MOEDA ESCOLHIDA
+
+    const convertedValue = valueInReal / toCurrency.rate
+
+
+    // MOSTRANDO VALOR ORIGINAL
+
+    currencyValueToConvert.innerHTML = formatCurrency(
+        inputValue,
+        fromCurrency
+    )
+
+
+    // MOSTRANDO VALOR CONVERTIDO
+
+    currencyValueConverted.innerHTML = formatCurrency(
+        convertedValue,
+        toCurrency
+    )
+
+}
+
+
+// EVENTOS DOS DOIS SELECTS
 
 currencySelect.addEventListener("change", changeCurrency)
+
+currencyInput.addEventListener("change", changeCurrency)
+
 convertButton.addEventListener("click", convertValues)
+
+
+// INICIALIZAÇÃO
+
+changeCurrency()
